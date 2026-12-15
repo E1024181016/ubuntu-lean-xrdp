@@ -93,26 +93,34 @@ sudo reboot
 
 > 安裝時忘了設固定 IP → 見文末「附錄 A」。
 
-## 步驟 5：傳送並執行第一階段腳本（Windows PowerShell）
+## 步驟 5：執行第一階段腳本（直接從 GitHub 下載）
 
-在**放有腳本的那台 Windows** 上執行（scp 不需要系統管理員權限）：
-
-```powershell
-scp <腳本資料夾>\ubuntu-lean-xrdp.sh <使用者>@<VM_IP>:~/
-```
+先從 Windows 用 SSH 連進 VM（這樣才能直接貼上指令；Proxmox noVNC 主控台不方便貼上長指令）：
 
 ```powershell
-ssh -t <使用者>@<VM_IP> "bash ~/ubuntu-lean-xrdp.sh"
+ssh <使用者>@<VM_IP>
 ```
 
-- 第一次連線會問指紋 → 輸入 `yes`
+連進去後貼上這一行，腳本會自動下載並執行：
+
+```bash
+wget -qO ~/ubuntu-lean-xrdp.sh https://raw.githubusercontent.com/E1024181016/ubuntu-lean-xrdp/main/ubuntu-lean-xrdp.sh && bash ~/ubuntu-lean-xrdp.sh
+```
+
+- 第一次 SSH 連線會問指紋 → 輸入 `yes`
 - 會要求 VM 密碼與 sudo 密碼
 - 出現紫/藍色框「Which services should be restarted?」→ 直接 Enter
-- 看到「完成！請執行 sudo reboot 重開機」即結束
+- 看到「完成！請執行 sudo reboot 重開機」即結束，接著執行：
 
-```powershell
-ssh <使用者>@<VM_IP> sudo reboot
+```bash
+sudo reboot
 ```
+
+> 備用方式（VM 連不上 GitHub 時）：從 Windows 用 scp 傳過去再執行
+> ```powershell
+> scp <腳本資料夾>\ubuntu-lean-xrdp.sh <使用者>@<VM_IP>:~/
+> ssh -t <使用者>@<VM_IP> "bash ~/ubuntu-lean-xrdp.sh"
+> ```
 
 這支腳本做了什麼：移除 snap 並禁止裝回、QEMU Guest Agent、XFCE（不含 goodies）+ xrdp、繁中語系與字型、移除螢幕保護/電源管理等常駐小程式、停用 VM 用不到的服務、zram 壓縮記憶體、journald 只放記憶體、關閉視窗特效、ufw 有開就放行 3389。
 
@@ -137,17 +145,17 @@ swapon --show                 # 應看到 /dev/zram0
   ```
 - 或等步驟 8 裝好 Chrome 後，在 VM 裡直接下載，再跑一次步驟 8 的腳本
 
-## 步驟 8：傳送並執行第二階段腳本
+## 步驟 8：執行第二階段腳本（直接從 GitHub 下載）
 
-```powershell
-scp <腳本資料夾>\install-apps.sh <使用者>@<VM_IP>:~/
-```
-
-**在 mstsc 桌面裡**開終端機執行（不要用 SSH，預設瀏覽器設定需要桌面環境）：
+**在 mstsc 桌面裡**開終端機（不要用 SSH，預設瀏覽器設定需要桌面環境），貼上這一行：
 
 ```bash
-bash ~/install-apps.sh
+wget -qO ~/install-apps.sh https://raw.githubusercontent.com/E1024181016/ubuntu-lean-xrdp/main/install-apps.sh && bash ~/install-apps.sh
 ```
+
+> mstsc 預設會共用剪貼簿：在 Windows 複製，到 XFCE 終端機按 `Ctrl+Shift+V` 貼上。
+>
+> 備用方式（VM 連不上 GitHub 時）：`scp <腳本資料夾>\install-apps.sh <使用者>@<VM_IP>:~/`，再在桌面終端機執行 `bash ~/install-apps.sh`。
 
 這支腳本做了什麼：
 - 安裝 FUSE（AppImage 用）、系統匣圖示支援、gnome-keyring（保存登入狀態）
